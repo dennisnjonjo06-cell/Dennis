@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dennis Tech Interactive Learning</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#0f2027;
+color:white;
+overflow-x:hidden;
+}
+
+/* PARTICLES */
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* HEADER */
+header{
+text-align:center;
+padding:30px;
+}
+
+.glow-title{
+font-size:40px;
+font-weight:bold;
+text-shadow:0 0 10px #00f7ff,0 0 30px #00f7ff;
+animation:pulse 2s infinite alternate;
+}
+
+@keyframes pulse{
+from{ text-shadow:0 0 10px #00f7ff; }
+to{ text-shadow:0 0 50px #00f7ff; }
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+.subject-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:20px;
+}
+
+.subject{
+padding:25px;
+border-radius:15px;
+text-align:center;
+cursor:pointer;
+font-weight:bold;
+transition:0.4s;
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+}
+
+.subject:hover{
+transform:rotateY(10deg) rotateX(10deg) scale(1.05);
+box-shadow:0 20px 30px rgba(0,0,0,0.5);
+}
+
+button{
+padding:8px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin:5px;
+background:#f6c23e;
+}
+
+input{
+padding:6px;
+width:200px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+<h1 class="glow-title">Dennis Tech Interactive Learning</h1>
+<p>AI-Powered Mastery for 8-4-4 Students</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Select Subject</h2>
+<div class="subject-grid" id="subjects"></div>
+</div>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+/* ---------------- PARTICLES ---------------- */
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<100;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+dx:(Math.random()-0.5),
+dy:(Math.random()-0.5)
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="#00f7ff";
+ctx.fill();
+p.x+=p.dx;
+p.y+=p.dy;
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+/* ---------------- SUBJECTS ---------------- */
+const subjects={
+Mathematics:["Algebra","Geometry"],
+Physics:["Motion","Electricity"],
+Chemistry:["Bonding","Atomic Structure"],
+Biology:["Genetics","Human Systems"]
+};
+
+const subjectContainer=document.getElementById("subjects");
+
+for(let sub in subjects){
+let div=document.createElement("div");
+div.className="subject";
+div.innerText=sub;
+div.onclick=()=>loadSubject(sub);
+subjectContainer.appendChild(div);
+}
+
+/* ---------------- LOAD SUBJECT ---------------- */
+function loadSubject(name){
+let html=`<div class="card"><h2>${name}</h2>`;
+subjects[name].forEach(topic=>{
+html+=`<button onclick="loadTopic('${name}','${topic}')">${topic}</button>`;
+});
+html+="</div>";
+document.getElementById("content").innerHTML=html;
+}
+
+/* ---------------- AI EXPLANATION SYSTEM ---------------- */
+function generateExplanation(subject,topic){
+
+if(subject==="Mathematics" && topic==="Algebra"){
+return `
+<h3>Understanding Algebra</h3>
+<p><strong>Concept:</strong> Algebra is about finding unknown values using symbols.</p>
+<p><strong>Example:</strong> If x + 5 = 10, subtract 5 from both sides → x = 5.</p>
+<p><strong>Why it works:</strong> Whatever you do to one side, do to the other.</p>
+<p><strong>Common Mistake:</strong> Forgetting to balance both sides.</p>
+`;
+}
+
+if(subject==="Physics" && topic==="Motion"){
+return `
+<h3>Understanding Motion</h3>
+<p><strong>Concept:</strong> Motion describes change in position over time.</p>
+<p><strong>Formula:</strong> Speed = Distance ÷ Time.</p>
+<p><strong>Example:</strong> 100m in 10s → 10 m/s.</p>
+<p><strong>Common Mistake:</strong> Mixing units (km and m).</p>
+`;
+}
+
+return `
+<h3>${topic}</h3>
+<p>This topic builds your understanding step by step.</p>
+<p>Focus on principles before memorizing formulas.</p>
+`;
+}
+
+/* ---------------- QUESTION GENERATOR ---------------- */
+let correctAnswer;
+let difficulty=1;
+
+function generateQuestion(subject){
+
+if(subject==="Mathematics"){
+let a=Math.floor(Math.random()*10*difficulty);
+let b=Math.floor(Math.random()*10*difficulty);
+correctAnswer=a+b;
+return `Solve: ${a} + ${b}`;
+}
+
+if(subject==="Physics"){
+let d=20*difficulty;
+let t=4;
+correctAnswer=d/t;
+return `If distance is ${d}m and time is ${t}s, find speed.`;
+}
+
+correctAnswer=5;
+return "Sample Question";
+}
+
+/* ---------------- LOAD TOPIC ---------------- */
+function loadTopic(subject,topic){
+
+let question=generateQuestion(subject);
+
+document.getElementById("content").innerHTML=`
+<div class="card">
+<h2>${subject} - ${topic}</h2>
+${generateExplanation(subject,topic)}
+<h3>Practice Question</h3>
+<p>${question}</p>
+<input id="answer">
+<button onclick="checkAnswer('${subject}')">Submit</button>
+<p id="feedback"></p>
+</div>
+`;
+}
+
+/* ---------------- CHECK ANSWER ---------------- */
+function checkAnswer(subject){
+let userAnswer=document.getElementById("answer").value;
+
+if(parseFloat(userAnswer)===correctAnswer){
+difficulty++;
+document.getElementById("feedback").innerHTML=
+"<span style='color:lightgreen'>Correct! Difficulty increased.</span>";
+}else{
+difficulty=Math.max(1,difficulty-1);
+document.getElementById("feedback").innerHTML=
+"<span style='color:red'>Incorrect. Review concept carefully.</span>";
+}
+}
+
+/* ---------------- OFFLINE SUPPORT ---------------- */
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register(
+'data:text/javascript,self.addEventListener("fetch",event=>{});'
+);
+}
+
+</script>
+
+</body>
+  </html>
